@@ -1,0 +1,73 @@
+#1: Import libraries
+import pandas as pd
+import numpy as np
+
+#2: Load data & exploratory analysis  
+data = pd.read_csv('calon_tni.csv')
+data.columns = data.columns.str.strip().str.lower()
+
+print("=== Data Awal ===")
+print(data, "\n")
+
+print("=== Statistik Dasar Tinggi Badan ===")
+print(data['tinggi'].describe())
+
+print(f"\nRata-rata tinggi : {data['tinggi'].mean():.2f} cm")
+print(f"Tertinggi : {data['tinggi'].max()} cm")
+print(f"Terendah : {data['tinggi'].min()} cm")
+print(f"Median : {data['tinggi'].median()} cm")
+
+#3: Deteksi masalah data
+print("\n=== Deteksi Masalah Data ===")
+
+print("\nCek missing value:")
+print(data.isnull().sum())
+
+print("\nCek data duplikat:")
+print(data.duplicated().sum())
+
+print("\nDeteksi nilai tinggi tidak wajar (<150 atau >200):")
+print(data[(data['tinggi'] < 150) | (data['tinggi'] > 200)])
+
+#4: Imputasi data
+if data['tinggi'].isnull().sum() > 0:
+    mean_tinggi = data['tinggi'].mean()
+    data['tinggi'].fillna(mean_tinggi, inplace=True)
+    print(f"\nNilai kosong di kolom 'tinggi' diisi dengan rata-rata: {mean_tinggi:.2f}")
+else:
+    print("\nTidak ada data kosong di kolom 'tinggi'.")
+
+rata2 = data['tinggi'].mean()
+atas_rata = data[data['tinggi'] > rata2]
+print("\n=== Calon di atas rata-rata tinggi ===")
+print(atas_rata[['nama', 'alamat', 'tinggi']])
+
+urut_tinggi = data.sort_values(by='tinggi', ascending=False)
+print("\n=== Urutan dari Tertinggi ke Terendah ===")
+print(urut_tinggi[['nama', 'alamat', 'tinggi']])
+
+def kategori_tinggi(x):
+    if x >= 180:
+        return "Tinggi"
+    elif x >= 170:
+        return "Sedang"
+    else:
+        return "Pendek"
+
+data['kategori'] = data['tinggi'].apply(kategori_tinggi)
+print("\n=== Data dengan Kategori ===")
+print(data[['nama', 'alamat', 'tinggi', 'kategori']])
+
+print("\n=== Jumlah Calon per Kategori ===")
+print(data['kategori'].value_counts())
+
+print("\n=== Statistik Lanjutan ===")
+print("Standar Deviasi :", round(data['tinggi'].std(), 2))
+print("Variansi :", round(data['tinggi'].var(), 2))
+
+maks = data[data['tinggi'] == data['tinggi'].max()]
+print("\n=== Calon dengan Tinggi Badan Tertinggi ===")
+for i, row in maks.iterrows():
+    print("Nama :", row['nama'])
+    print("Alamat :", row['alamat'])
+    print("Tinggi :", row['tinggi'], "cm")
